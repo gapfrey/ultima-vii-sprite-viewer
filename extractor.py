@@ -25,7 +25,7 @@ def extract_shape(shape_id, frame_id, shapes_data, palette_data):
         def palette_to_rgb(index, palette_data):
             offset = 0x100 + (index * 3)
             r, g, b = palette_data[offset:offset+3]
-            return (r * 4, g * 4, b * 4, 255)
+            return (min(r * 4, 255), min(g * 4, 255), min(b * 4, 255), 255)
 
         shape_index_offset = 0x80 + shape_id * 8
         shape_offset = int.from_bytes(shapes_data[shape_index_offset:shape_index_offset+4], 'little')
@@ -103,7 +103,7 @@ def extract_shape(shape_id, frame_id, shapes_data, palette_data):
                 else:
                     offset = 0x100 + (pixelData * 3)
                     r, g, b = palette_data[offset:offset+3]
-                    image[y][x] = (r * 4, g * 4, b * 4, 255)
+                    image[y][x] = (min(r * 4, 255), min(g * 4, 255), min(b * 4, 255), 255)
         return image, width, height, MaxX, MaxY, OffsetX, OffsetY
 
     shape_index_offset = 0x80 + shape_id * 8
