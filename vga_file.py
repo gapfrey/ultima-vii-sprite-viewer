@@ -82,13 +82,19 @@ class ShapeFrame:
         image = [[None for _ in range(width)] for _ in range(height)]
         for y in range(height):
             for x in range(width):
-                pixel_data = span_list[y, x]
+                pixel_data = int(span_list[y, x])
                 if pixel_data == 0xFF:  # Transparency
                     image[y][x] = (0, 0, 0, 0)
                 else:
                     offset = 0x100 + (pixel_data * 3)
                     r, g, b = palette_data[offset:offset+3]
-                    image[y][x] = (r * 4, g * 4, b * 4, 255)
+
+                    image[y][x] = (
+                        min(r * 4, 255),
+                        min(g * 4, 255),
+                        min(b * 4, 255),
+                        255,
+                    )
         
         return image
     
@@ -97,7 +103,13 @@ class ShapeFrame:
         def palette_to_rgb(index: int) -> Tuple[int, int, int, int]:
             offset = 0x100 + (index * 3)
             r, g, b = palette_data[offset:offset+3]
-            return (r * 4, g * 4, b * 4, 255)
+
+            return (
+                min(r * 4, 255),
+                min(g * 4, 255),
+                min(b * 4, 255),
+                255,
+            )
         
         pixels = []
         for row in range(8):

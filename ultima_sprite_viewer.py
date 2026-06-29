@@ -5,7 +5,7 @@ from typing import Optional, Dict
 from PyQt5 import QtWidgets, QtCore, QtGui
 from PIL import Image
 
-from .vga_file import VgaFile
+from vga_file import VgaFile
 
 
 class SimpleSpriteViewer(QtWidgets.QMainWindow):
@@ -812,15 +812,19 @@ class SimpleSpriteViewer(QtWidgets.QMainWindow):
             w = len(pixels[0]) if h > 0 else 0
             
             # Convert to RGBA format for PIL
+            def clamp(v):
+                return max(0, min(int(v), 255))
+
             rgba_pixels = []
             for row in pixels:
                 for pixel in row:
                     if len(pixel) == 4:  # Already RGBA
-                        rgba_pixels.append(pixel)
+                        rgba_pixels.append((clamp(pixel[0]), clamp(pixel[1]), clamp(pixel[2]), clamp(pixel[3])))
                     elif len(pixel) == 3:  # RGB, add alpha
-                        rgba_pixels.append((pixel[0], pixel[1], pixel[2], 255))
+                        rgba_pixels.append((clamp(pixel[0]), clamp(pixel[1]), clamp(pixel[2]), 255))
                     else:  # Single value, treat as grayscale
-                        rgba_pixels.append((pixel, pixel, pixel, 255))
+                        v = clamp(pixel)
+                        rgba_pixels.append((v, v, v, 255))
             
             # Create PIL Image
             pil_image = Image.new('RGBA', (w, h))
@@ -851,3 +855,7 @@ def launch_simple_viewer():
     viewer = SimpleSpriteViewer()
     viewer.show()
     app.exec_()
+
+
+if __name__ == "__main__":
+    launch_simple_viewer()
